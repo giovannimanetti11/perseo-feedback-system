@@ -3,7 +3,7 @@
 Plugin Name: Perseo Feedback System
 Plugin URI: https://github.com/giovannimanetti11/perseo-feedback-system
 Description: An open-source feedback system for your WordPress site.
-Version: 1.1.1
+Version: 1.2.0
 Author: Giovanni Manetti
 Author URI: https://github.com/giovannimanetti11
 License: MIT License
@@ -13,12 +13,18 @@ License URI: https://opensource.org/licenses/MIT
 // Print feedback HTML
 function perseo_feedback_html() {
     $options = get_option('perseo_options');
-    echo '<div id="perseo-feedback-widget" class="' . esc_attr($options['position']) . '">';
+    $background_color = esc_attr($options['background_color'] ?? '#0A2944');
+    $text_color = esc_attr($options['text_color'] ?? '#ffffff');
+    $font_family = esc_attr($options['font_family'] ?? 'Arial, sans-serif');
+    $button_background_color = esc_attr($options['button_background_color'] ?? '#fff');
+    $button_text_color = esc_attr($options['button_text_color'] ?? '#0A2944');
+
+    echo '<div id="perseo-feedback-widget" class="' . esc_attr($options['position']) . '" style="background-color: ' . $background_color . '; color: ' . $text_color . '; font-family: ' . $font_family . ';">';
     echo '<span>' . esc_html($options['text']) . '</span>';
 
     echo '<div class="buttons-container">';
-    echo '<button id="perseo-feedback-yes">' . esc_html($options['yes']) . '</button>';
-    echo '<button id="perseo-feedback-no">' . esc_html($options['no']) . '</button>';
+    echo '<button id="perseo-feedback-yes" style="background-color: ' . $button_background_color . '; color: ' . $button_text_color . ';">' . esc_html($options['yes']) . '</button>';
+    echo '<button id="perseo-feedback-no" style="background-color: ' . $button_background_color . '; color: ' . $button_text_color . ';">' . esc_html($options['no']) . '</button>';
     echo '</div>';
 
     echo '<textarea id="perseo-feedback-comment" placeholder="Lascia un commento..." style="display: none;"></textarea>';
@@ -176,6 +182,11 @@ function perseo_validate_options($input) {
     $input['no'] = sanitize_text_field($input['no']);
     $input['followup_text'] = sanitize_text_field($input['followup_text']);
     $input['thank_you_text'] = sanitize_text_field($input['thank_you_text']);
+    $input['background_color'] = sanitize_hex_color($input['background_color'] ?? '#0A2944');
+    $input['text_color'] = sanitize_hex_color($input['text_color'] ?? '#ffffff');
+    $input['font_family'] = sanitize_text_field($input['font_family'] ?? 'Arial, sans-serif');
+    $input['button_background_color'] = sanitize_hex_color($input['button_background_color'] ?? '#fff');
+    $input['button_text_color'] = sanitize_hex_color($input['button_text_color'] ?? '#0A2944');
 
     // Validate position option
     if (!in_array($input['position'], ['top', 'bottom'])) {
@@ -186,6 +197,8 @@ function perseo_validate_options($input) {
             'error' // Type of message
         );
     }
+
+    
 
     return $input;
 }
@@ -292,6 +305,46 @@ function perseo_feedback_settings_init() {
         'perseo',
         'perseo_settings_section'
     );
+
+    add_settings_field(
+        'perseo_settings_field_background_color',
+        'Widget Background Color',
+        'perseo_feedback_settings_field_background_color_cb',
+        'perseo',
+        'perseo_settings_section'
+    );
+
+    add_settings_field(
+        'perseo_settings_field_text_color',
+        'Widget Text Color',
+        'perseo_feedback_settings_field_text_color_cb',
+        'perseo',
+        'perseo_settings_section'
+    );
+
+    add_settings_field(
+        'perseo_settings_field_font_family',
+        'Widget Font Family',
+        'perseo_feedback_settings_field_font_family_cb',
+        'perseo',
+        'perseo_settings_section'
+    );
+
+    add_settings_field(
+        'perseo_settings_field_button_background_color',
+        'Button Background Color',
+        'perseo_feedback_settings_field_button_background_color_cb',
+        'perseo',
+        'perseo_settings_section'
+    );
+
+    add_settings_field(
+        'perseo_settings_field_button_text_color',
+        'Button Text Color',
+        'perseo_feedback_settings_field_button_text_color_cb',
+        'perseo',
+        'perseo_settings_section'
+    );
 }
 add_action('admin_init', 'perseo_feedback_settings_init');
 
@@ -340,6 +393,45 @@ function perseo_feedback_settings_field_thank_you_text_cb() {
     <?php
 }
 
+function perseo_feedback_settings_field_background_color_cb() {
+    $options = get_option('perseo_options');
+    ?>
+    <input type="color" id="perseo_settings_field_background_color" name="perseo_options[background_color]" value="<?php echo esc_attr($options['background_color'] ?? '#0A2944'); ?>" />
+    <?php
+}
+
+function perseo_feedback_settings_field_text_color_cb() {
+    $options = get_option('perseo_options');
+    ?>
+    <input type="color" id="perseo_settings_field_text_color" name="perseo_options[text_color]" value="<?php echo esc_attr($options['text_color'] ?? '#ffffff'); ?>" />
+    <?php
+}
+
+function perseo_feedback_settings_field_button_background_color_cb() {
+    $options = get_option('perseo_options');
+    ?>
+    <input type="color" id="perseo_settings_field_button_background_color" name="perseo_options[button_background_color]" value="<?php echo esc_attr($options['button_background_color'] ?? '#fff'); ?>" />
+    <?php
+}
+
+function perseo_feedback_settings_field_button_text_color_cb() {
+    $options = get_option('perseo_options');
+    ?>
+    <input type="color" id="perseo_settings_field_button_text_color" name="perseo_options[button_text_color]" value="<?php echo esc_attr($options['button_text_color'] ?? '#0A2944'); ?>" />
+    <?php
+}
+
+function perseo_feedback_settings_field_font_family_cb() {
+    $options = get_option('perseo_options');
+    ?>
+    <select id="perseo_settings_field_font_family" name="perseo_options[font_family]">
+        <option value="Arial, sans-serif" <?php selected($options['font_family'] ?? 'Arial, sans-serif', 'Arial, sans-serif'); ?>>Arial</option>
+        <option value="Helvetica, sans-serif" <?php selected($options['font_family'] ?? 'Arial, sans-serif', 'Helvetica, sans-serif'); ?>>Helvetica</option>
+        <option value="Georgia, serif" <?php selected($options['font_family'] ?? 'Arial, sans-serif', 'Georgia, serif'); ?>>Georgia</option>
+        <option value="'Times New Roman', serif" <?php selected($options['font_family'] ?? 'Arial, sans-serif', "'Times New Roman', serif"); ?>>Times New Roman</option>
+    </select>
+    <?php
+}
 function perseo_feedback_statistics_page() {
     global $wpdb;
     $table_name = $wpdb->prefix . 'perseo_feedback';
