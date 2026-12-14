@@ -117,4 +117,4 @@ document.addEventListener('DOMContentLoaded', function() {
     function hideWidget() {
         widget.style.display = 'none';
     }
-});
+});
